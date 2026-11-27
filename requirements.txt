@@ -1,0 +1,9 @@
+# Python packages (all free, pip install -r requirements.txt)
+pillow
+arabic-reshaper
+python-bidi
+
+# System dependency (not pip): ffmpeg
+#   Ubuntu/Debian: sudo apt install ffmpeg
+#   macOS:         brew install ffmpeg
+#   Windows:       https://www.gyan.dev/ffmpeg/builds/ (add bin to PATH)
