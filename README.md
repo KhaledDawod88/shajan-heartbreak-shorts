@@ -9,6 +9,13 @@ free sad photo with a checked Creative Commons license, and renders a vertical
 1080x1920 MP4 where the lines appear **word by word** over the photo. The
 output is ready to upload to TikTok.
 
+Two TikTok rules are built in: the **first frame is never black** (the photo is
+at full brightness and the first word is already on screen at 0:00, because
+TikTok uses that frame as the cover in the feed), and **every word stays inside
+the For You safe area** - clear of the right-hand like/comment/share buttons and
+of the bottom caption and search bar - so the text is readable while it plays
+in the feed.
+
 Everything is free. No API keys, no accounts, no paid services.
 
 ## Install
@@ -35,7 +42,9 @@ python3 shajan.py --seed 7             # reproducible pick
 Outputs land in `out/`:
 
 - `video.mp4` - the video, ready for TikTok (1080x1920, H.264, faststart)
-- `poster.jpg` - the final frame, good as the TikTok cover
+- `first_frame.jpg` - frame 0 exactly as it plays: the photo with the first
+  word, never a black screen (this is the frame TikTok shows as the cover)
+- `poster.jpg` - the final frame with both lines, if you prefer it as the cover
 - `caption.txt` - the two lines + hashtags + photo attribution, ready to paste
 - `credits.txt` - where the photo, lines and font came from
 
@@ -48,14 +57,19 @@ Outputs land in `out/`:
    in the text.
 2. **Photo.** A keyless search on the [Openverse](https://openverse.org) API
    finds Creative Commons photos matching the topic (a train station goodbye,
-   a lonely window in the rain, a silhouette by the sea). Every URL is printed
-   with its HTTP status while it runs, and the photographer, license and
-   source page are saved into `credits.txt` and `caption.txt` so the credit is
-   never lost.
+   a lonely window in the rain, a silhouette by the sea). The search only
+   accepts licenses that allow commercial use and changes - **CC0, Public
+   Domain Mark, CC BY, CC BY-SA** - because a TikTok upload with text over the
+   photo is a commercial derivative; NC and ND photos are skipped. Every URL is
+   printed with its HTTP status while it runs, and the photographer, license
+   and source page are saved into `credits.txt` and `caption.txt` so the credit
+   is never lost.
 3. **Video.** Pillow darkens the photo and adds a vignette, ffmpeg gives it a
-   slow zoom (Ken Burns), and the two lines fade in **one word at a time** in
-   the free Amiri font (auto-downloaded on first run), with a gentle fade in
-   and out.
+   slow zoom (Ken Burns), and the two lines type in **one word at a time** in
+   the free Amiri font (auto-downloaded on first run). The typing starts at
+   0:00 with no fade from black, the words sit in the TikTok safe area with a
+   shadow and a thin dark outline so they read over any photo, and the video
+   fades out only at the end.
 
 ## Honest limitations
 
