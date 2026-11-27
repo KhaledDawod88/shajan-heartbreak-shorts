@@ -1,0 +1,150 @@
+{
+  "ar": [
+    {
+      "id": "train",
+      "title": "قطر وسفر",
+      "queries": ["train station goodbye", "old train station night", "train window rain"],
+      "pairs": [
+        ["ركب القطر وشال معاه كل حاجة", "حتى ضحكتي بقت من أمانات المحطة"],
+        ["كنت باوقف على الرصيف كل يوم", "أشوف نفس القطر اللي مش هيرجعك"],
+        ["السفر مش بيبعد المسافات", "السفر بيعلم القلب ينسى"],
+        ["ودعتك على القطر وقلت مستنياك", "والقطر رجع كتير.. إنت بس اللي مارجعتش"],
+        ["تذكرة السفر كانت في إيدك", "وتذكرة الوجع كانت في قلبي"]
+      ],
+      "hashtags": ["#قطر", "#سفر", "#فراق", "#حزن"]
+    },
+    {
+      "id": "farewell",
+      "title": "فراق",
+      "queries": ["couple saying goodbye", "silhouette couple parting", "holding hands letting go"],
+      "pairs": [
+        ["مش الفراق اللي بيوجع", "اللي بيوجع إننا كنا يوم واحد وضعنا"],
+        ["سيبتني وسيبت وراك سؤال", "إزاي حد بيحب ويمشي في سهولة؟"],
+        ["كنت فاكر إن الفراق ليلة وتعدي", "طلع الفراق عمر بيتعاد"],
+        ["اللي يسيب مرة", "هيتعود إنه عمره ما يفضل"],
+        ["إحنا ما اتفارقناش", "إحنا بس بطلنا نحاول"]
+      ],
+      "hashtags": ["#فراق", "#حزن", "#شجن", "#علاقات"]
+    },
+    {
+      "id": "waiting",
+      "title": "انتظار",
+      "queries": ["lonely person window rain", "woman waiting window night", "man alone waiting"],
+      "pairs": [
+        ["لسه باخبط على الباب في المنام", "ولسه بافتح لحد ما أصحى"],
+        ["الانتظار علمني الصبر", "بس ما علمنيش أنسى"],
+        ["كل يوم بقول بكرة يجي", "وبكرة بقى عمر"],
+        ["شباكي عمره ما قفل", "يمكن تعرف ترجع منه يوم"],
+        ["بستنى تليفون مش هيتصل", "وبرضو شايله"]
+      ],
+      "hashtags": ["#انتظار", "#شوق", "#حزن", "#فراق"]
+    },
+    {
+      "id": "last-goodbye",
+      "title": "وداع أخير",
+      "queries": ["airport goodbye hug", "people saying farewell", "goodbye silhouette"],
+      "pairs": [
+        ["آخر مرة شفته كان بيبتسم", "ما كنتش أعرف إنها ابتسامة الوداع"],
+        ["الوداع الأخير مش بيتقال", "بيتحس في نص الكلام"],
+        ["لو كنت أعرف إنها المرة الأخيرة", "كنت حضنتك شوية زيادة"],
+        ["قال مع السلامة ومشي", "والسلامة من يومها ماعادش فيها سلامة"]
+      ],
+      "hashtags": ["#وداع", "#فراق", "#حزن"]
+    },
+    {
+      "id": "memories",
+      "title": "ذكريات",
+      "queries": ["old photograph hands", "vintage photo couple", "old letters memories"],
+      "pairs": [
+        ["الصور القديمة مش بتكذب", "بس بتوجع لما تفتكر"],
+        ["كل حتة في البيت فيها حاجة منك", "معادة إنت"],
+        ["الذكريات زي العطر", "بتفضل في الهدوم حتى بعد ما يمشي اللي لبسها"],
+        ["أول لما بنسى شكلك", "بيجيلي حلم يفتكرني"],
+        ["القلب مش بيمسح", "القلب بيخبط على الزمان"]
+      ],
+      "hashtags": ["#ذكريات", "#حنين", "#حزن"]
+    },
+    {
+      "id": "absence",
+      "title": "غياب",
+      "queries": ["empty chair coffee", "empty bench park", "lonely room window light"],
+      "pairs": [
+        ["غيابك علمني إن النور بيطفي", "وإن العودة مش دايما مضمونة"],
+        ["اللي بيغيب كتير", "بيتنسى حتى لو كان في القلب"],
+        ["كرسيك لسه مكانه", "وأنا لسه بحكي معاه"],
+        ["البيت من غيرك كبير", "والدنيا من غيرك أوسع من اللازم"]
+      ],
+      "hashtags": ["#غياب", "#وحدة", "#حزن"]
+    },
+    {
+      "id": "one-sided",
+      "title": "حب من طرف واحد",
+      "queries": ["man alone night street", "person alone city lights", "solitary figure night"],
+      "pairs": [
+        ["حبيتك من طرف واحد", "ودفعت الحساب من الطرفين"],
+        ["كنت بشوف فيكي كل حاجة", "وإنتي كنتي بتشوفي فيا حد تاني"],
+        ["الحب من طرف واحد", "زي بتستنى قطر في مطار"],
+        ["باديلك كل وقتي", "وإنتي مدتليش من وقتك دقيقة"]
+      ],
+      "hashtags": ["#حب", "#طرف_واحد", "#حزن"]
+    },
+    {
+      "id": "sea",
+      "title": "بحر وفراق",
+      "queries": ["silhouette sea sunset alone", "person standing sea dusk", "waves shore evening"],
+      "pairs": [
+        ["قالولي البحر بينسى", "بس البحر فاكر أكتر مني"],
+        ["رميت حبك في البحر", "والموج رجعهولي تاني"],
+        ["مشينا على البحر وقولنا ننسى", "والبحر شال أسماءنا على رملته"],
+        ["البحر شاف وداعنا", "وعشان كده مالح"]
+      ],
+      "hashtags": ["#بحر", "#فراق", "#شجن"]
+    }
+  ],
+  "en": [
+    {
+      "id": "train",
+      "title": "Train and travel",
+      "queries": ["train station goodbye", "old train station night"],
+      "pairs": [
+        ["He took the train and took everything with him", "Even my smile stayed in lost and found"],
+        ["I still stand on the same platform", "Watching the train that never brings you back"],
+        ["The ticket was in your hand", "And the ache was in my chest"]
+      ],
+      "hashtags": ["#goodbye", "#train", "#sad", "#heartbreak"]
+    },
+    {
+      "id": "farewell",
+      "title": "Parting",
+      "queries": ["couple saying goodbye", "silhouette couple parting"],
+      "pairs": [
+        ["It is not the leaving that hurts", "It is that we were, one day, everything"],
+        ["You left and left a question behind", "How does someone love and walk away so easily?"],
+        ["We never really said goodbye", "We just stopped trying"]
+      ],
+      "hashtags": ["#heartbreak", "#sad", "#goodbye"]
+    },
+    {
+      "id": "waiting",
+      "title": "Waiting",
+      "queries": ["lonely person window rain", "woman waiting window night"],
+      "pairs": [
+        ["Waiting taught me patience", "But it never taught me to forget"],
+        ["Every day I say tomorrow", "And tomorrow became years"],
+        ["I wait for a call that never comes", "And I still keep the phone close"]
+      ],
+      "hashtags": ["#waiting", "#missing", "#sad"]
+    },
+    {
+      "id": "one-sided",
+      "title": "One-sided love",
+      "queries": ["man alone night street", "solitary figure night"],
+      "pairs": [
+        ["Loving you was a one-way street", "And I paid the toll both ways"],
+        ["I saw everything in you", "You were looking at someone else"],
+        ["One-sided love", "Is waiting for a train at an airport"]
+      ],
+      "hashtags": ["#love", "#heartbreak", "#sad"]
+    }
+  ]
+}
