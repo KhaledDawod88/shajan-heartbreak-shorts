@@ -7,6 +7,13 @@ bank (Arabic or English), finds a matching free CC-licensed photo through the
 keyless Openverse API, and renders a 1080x1920 MP4 where the lines appear
 word by word. Ready to upload to TikTok.
 
+Two TikTok rules are built in:
+  * the first frame is never black - the photo is already at full brightness
+    and the first word is already on screen when the video starts, because
+    TikTok shows that frame as the cover in the feed;
+  * every word stays inside the "For You" safe area, clear of the right-hand
+    button rail and the bottom caption bar, so the text is readable in-feed.
+
 Everything used is free. No API keys anywhere.
 Built by Khaled Dawod.
 """
@@ -26,10 +33,20 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 W, H = 1080, 1920
 FPS = 24
 WORD_SECONDS = 0.45      # each word stays this long before the next appears
-INTRO_SECONDS = 0.9      # image alone before text starts
+INTRO_SECONDS = 0.0      # no black intro: word 1 is on screen at frame 0
 BETWEEN_LINES = 0.8      # extra hold after line 1 completes
 OUTRO_SECONDS = 3.2      # hold on the full couplet at the end
-USER_AGENT = "shajan-heartbreak-shorts/1.0 (+https://github.com/KhaledDawod88/shajan-heartbreak-shorts)"
+
+# TikTok "For You" safe area on a 1080x1920 frame. The right-hand button
+# rail (like / comment / share) and the bottom caption + search bar sit on
+# top of the video, so the words must never go there.
+SAFE_LEFT = 70
+SAFE_RIGHT = 940         # 140 px kept free on the right for the icon rail
+SAFE_TOP = 230           # below the For You / Following tabs
+SAFE_BOTTOM = 1240       # above the caption, username and search bar
+TEXT_CENTER_Y = 0.42     # where the couplet sits vertically
+
+USER_AGENT = "shajan-heartbreak-shorts/1.1 (+https://github.com/KhaledDawod88/shajan-heartbreak-shorts)"
 OPENVERSE = "https://api.openverse.org/v1/images/"
 FONT_URL = ("https://raw.githubusercontent.com/google/fonts/main/"
             "ofl/amiri/Amiri-Regular.ttf")
@@ -97,7 +114,11 @@ def load_topics():
 def search_photo(query):
     """One keyless Openverse search. Returns CC image candidates."""
     params = urllib.parse.urlencode({
-        "q": query, "page_size": 20, "license_type": "all",
+        "q": query, "page_size": 20,
+        # only licenses that allow commercial use and changes: CC0, public
+        # domain mark, CC BY and CC BY-SA. NC / ND photos are skipped because
+        # a TikTok upload with text over the photo is a commercial derivative.
+        "license": "cc0,pdm,by,by-sa",
         "filter_dead": "false",
     })
     data = fetch(OPENVERSE + "?" + params)
@@ -145,35 +166,43 @@ def make_background(photo_path):
 # ---------------------------------------------------------------- text
 
 def text_layer(line1_words, line2_words, lang, font_size):
-    """Transparent 1080x1920 PNG with the current visible words drawn."""
+    """Transparent 1080x1920 PNG with the current visible words drawn,
+    kept inside the TikTok For You safe area."""
     is_ar = lang == "ar"
     font = ImageFont.truetype(FONT_PATH, font_size)
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
-    wrapped1 = wrap_words(line1_words, font, 920, is_ar) if line1_words else []
-    wrapped2 = wrap_words(line2_words, font, 920, is_ar) if line2_words else []
+    max_w = SAFE_RIGHT - SAFE_LEFT
+    wrapped1 = wrap_words(line1_words, font, max_w, is_ar) if line1_words else []
+    wrapped2 = wrap_words(line2_words, font, max_w, is_ar) if line2_words else []
     visual = wrapped1 + wrapped2
     if not visual:
         return img
 
-    line_h = int(font_size * 1.55)
+    line_h = int(font_size * 1.5)
     gap = int(font_size * 0.9) if (wrapped1 and wrapped2) else 0
     block_h = line_h * len(visual) + gap
-    y = int(H * 0.60) - block_h // 2
+    # centred on TEXT_CENTER_Y, then clamped so the block never leaves the
+    # safe band (long couplets sit a little higher instead of running under
+    # the caption bar)
+    y = int(H * TEXT_CENTER_Y) - block_h // 2
+    y = max(SAFE_TOP, min(y, SAFE_BOTTOM - block_h))
 
     for i, words in enumerate(visual):
         text = " ".join(words)
         if is_ar:
             text = ar_shape(text)
         wpx = font.getlength(text)
-        x = (W - wpx) / 2
+        x = SAFE_LEFT + (max_w - wpx) / 2   # centred inside the safe band
         if i == len(wrapped1) and wrapped1 and wrapped2:
             y += gap  # extra gap before line 2's first visual line
-        # soft shadow then the text itself
-        for dx, dy, alpha in ((0, 4, 170), (0, 0, 255)):
-            draw.text((x + dx, y + dy), text, font=font,
-                      fill=(0, 0, 0, alpha) if alpha < 255 else (255, 255, 255, 255))
+        # a soft shadow plus a thin dark outline, so the words stay readable
+        # over a bright photo while the video plays in the feed
+        draw.text((x, y + 5), text, font=font, fill=(0, 0, 0, 190),
+                  stroke_width=4, stroke_fill=(0, 0, 0, 190))
+        draw.text((x, y), text, font=font, fill=(255, 255, 255, 255),
+                  stroke_width=2, stroke_fill=(0, 0, 0, 150))
         y += line_h
     return img
 
@@ -181,7 +210,10 @@ def text_layer(line1_words, line2_words, lang, font_size):
 # ---------------------------------------------------------------- video
 
 def build_video(bg_path, states, dur, out_mp4, audio=None):
-    """states: list of (png_path, start_s, end_s). Ken Burns bg + overlays."""
+    """states: list of (png_path, start_s, end_s). Ken Burns bg + overlays.
+
+    No fade-in: frame 0 is the photo at full brightness with the first word
+    already visible, because TikTok uses that frame as the cover."""
     inputs = ["-loop", "1", "-framerate", str(FPS), "-i", bg_path]
     for png, _, _ in states:
         inputs += ["-loop", "1", "-framerate", str(FPS), "-i", png]
@@ -193,8 +225,9 @@ def build_video(bg_path, states, dur, out_mp4, audio=None):
         fc.append("[{c}][{n}:v]overlay=0:0:enable='between(t,{s:.3f},{e:.3f})'[{x}]"
                   .format(c=cur, n=i + 1, s=start, e=end, x=nxt))
         cur = nxt
-    fc.append("[{c}]fade=t=in:st=0:d=1.0,fade=t=out:st={:.3f}:d=1.2,"
-              "format=yuv420p[out]".format(dur - 1.2, c=cur))
+    fade_out_start = max(0.0, dur - 1.2)
+    fc.append("[{c}]fade=t=out:st={:.3f}:d=1.2,"
+              "format=yuv420p[out]".format(fade_out_start, c=cur))
 
     cmd = ["ffmpeg", "-y"] + inputs
     if audio:
@@ -273,9 +306,10 @@ def main():
     # 1.5x source so the Ken Burns zoom stays sharp
     bg.resize((W * 3 // 2, H * 3 // 2), Image.LANCZOS).save(bg_path)
 
-    # 4. word-by-word states
+    # 4. word-by-word states (the first one starts at t=0, so frame 0 is the
+    #    photo with the first word already on it - never a black screen)
     w1, w2 = line1.split(), line2.split()
-    font_size = 66 if args.lang == "ar" else 56
+    font_size = 78 if args.lang == "ar" else 64
     states, t = [], INTRO_SECONDS
     seen1 = []
     for w in w1:
@@ -296,7 +330,10 @@ def main():
     states[-1] = (states[-1][0], states[-1][1], t + OUTRO_SECONDS)
     dur = t + OUTRO_SECONDS
 
-    # poster (final state, for preview/thumbnail)
+    # covers: first frame (what TikTok shows in the feed) and final frame
+    first = bg.copy().convert("RGBA")
+    first.alpha_composite(Image.open(states[0][0]))
+    first.convert("RGB").save(os.path.join(args.out, "first_frame.jpg"), quality=92)
     poster = bg.copy().convert("RGBA")
     poster.alpha_composite(Image.open(states[-1][0]))
     poster.convert("RGB").save(os.path.join(args.out, "poster.jpg"), quality=92)
@@ -307,6 +344,7 @@ def main():
     build_video(bg_path, states, dur, mp4, args.audio)
     size_mb = os.path.getsize(mp4) / 1e6
     print("Video: {} ({:.1f} MB)".format(mp4, size_mb))
+    print("First frame: {}/first_frame.jpg (photo + first word, never black)".format(args.out))
 
     # 6. caption + credits
     tags = " ".join(topic["hashtags"])
